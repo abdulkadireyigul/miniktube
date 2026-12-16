@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "MinikTube - Güvenli Çocuk Oynatıcı",
+  "short_name": "MinikTube",
+  "description": "3 yaş ve üzeri çocuklar için güvenli, kaçışsız YouTube video oynatıcı",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFF9F0",
+  "theme_color": "#FF8A5B",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["kids", "entertainment", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
