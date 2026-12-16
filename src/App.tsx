@@ -311,7 +311,7 @@ export default function App() {
           className={
             isFullscreen
               ? 'flex-1 min-h-0 flex flex-col justify-between'
-              : 'flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)] lg:gap-6 lg:items-stretch'
+              : 'flex-1 min-h-0 flex flex-col lg:flex-none lg:max-h-full lg:my-auto lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)] lg:gap-6 lg:items-stretch'
           }
         >
           {/* Left column: video player + progress bar + tactile controls */}
@@ -319,7 +319,7 @@ export default function App() {
             className={
               isFullscreen
                 ? 'flex-1 min-h-0 flex flex-col justify-between'
-                : 'shrink-0 flex flex-col lg:justify-center lg:min-h-0'
+                : 'shrink-0 flex flex-col lg:min-h-0'
             }
           >
             <div className={isFullscreen ? 'flex-1 flex flex-col justify-center min-h-0' : ''}>
@@ -358,7 +358,7 @@ export default function App() {
               className={`flex gap-3 mt-4 shrink-0 relative z-10 ${
                 isFullscreen
                   ? 'pb-2'
-                  : 'pb-4 bg-[#FFF9F0] border-b-2 border-[#F0E2CE] lg:pb-2 lg:bg-transparent lg:border-b-0'
+                  : 'pb-4 bg-[#FFF9F0] border-b-2 border-[#F0E2CE] lg:pb-[7px] lg:bg-transparent lg:border-b-0'
               }`}
             >
               <button
@@ -397,53 +397,51 @@ export default function App() {
           </div>
 
           {/* Right column (desktop) / Bottom (mobile): scrollable thumbnail shelf */}
-          <div
-            className={`shelf-scroll flex-1 min-h-0 overflow-y-auto overscroll-none overscroll-y-none touch-pan-y pt-4 pb-8 px-1.5 lg:p-4 lg:bg-[#F6E9D7]/75 lg:rounded-3xl lg:border-2 lg:border-[#EAD8C0] lg:shadow-inner ${
-              isFullscreen ? 'hidden' : ''
-            }`}
-          >
-            {videos.length === 0 ? (
-              <div className="text-center text-slate-400 py-10">
-                <p className="text-6xl">🎈</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-4">
-                {videos.map((v) => {
-                  const active = v.id === activeVideoId
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        tapSound('tap')
-                        selectVideo(v.id)
-                      }}
-                      className={`relative aspect-video rounded-3xl overflow-hidden tactile-spring touch-manipulation bg-[#F3E8D8] ${
-                        active
-                          ? 'border-4 border-[#FFE27A] ring-4 ring-[#FF8A5B] shadow-[0_7px_0_#EA580C] scale-[1.02] active:translate-y-1 active:shadow-[0_2px_0_#EA580C]'
-                          : 'border-4 border-white shadow-[0_7px_0_#DFCEB7] active:translate-y-1 active:shadow-[0_2px_0_#DFCEB7]'
-                      }`}
-                    >
-                      <img src={v.thumbnail} alt="" draggable={false} className="w-full h-full object-cover" />
-                      {active && (
-                        <span className="absolute top-2 left-2 flex items-end gap-[3px] h-7 px-2.5 py-1.5 rounded-full bg-[#FF8A5B] border-2 border-white shadow-md">
-                          {isPlaying ? (
-                            <>
-                              <i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" />
-                            </>
-                          ) : (
-                            <>
-                              <i className="w-1 h-[40%] rounded-sm bg-white" /><i className="w-1 h-[70%] rounded-sm bg-white" />
-                              <i className="w-1 h-[50%] rounded-sm bg-white" /><i className="w-1 h-[30%] rounded-sm bg-white" />
-                            </>
-                          )}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+          <div className={isFullscreen ? 'hidden' : 'flex-1 min-h-0 flex flex-col lg:relative lg:flex-none'}>
+            <div className="shelf-scroll flex-1 min-h-0 overflow-y-auto overscroll-none overscroll-y-none touch-pan-y pt-4 pb-8 px-1.5 lg:absolute lg:inset-0 lg:p-4 lg:bg-[#F6E9D7]/75 lg:rounded-3xl lg:border-2 lg:border-[#EAD8C0] lg:shadow-inner">
+              {videos.length === 0 ? (
+                <div className="text-center text-slate-400 py-10">
+                  <p className="text-6xl">🎈</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4">
+                  {videos.map((v) => {
+                    const active = v.id === activeVideoId
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          tapSound('tap')
+                          selectVideo(v.id)
+                        }}
+                        className={`relative aspect-video rounded-3xl overflow-hidden tactile-spring touch-manipulation bg-[#F3E8D8] ${
+                          active
+                            ? 'border-4 border-[#FFE27A] ring-4 ring-[#FF8A5B] shadow-[0_7px_0_#EA580C] scale-[1.02] active:translate-y-1 active:shadow-[0_2px_0_#EA580C]'
+                            : 'border-4 border-white shadow-[0_7px_0_#DFCEB7] active:translate-y-1 active:shadow-[0_2px_0_#DFCEB7]'
+                        }`}
+                      >
+                        <img src={v.thumbnail} alt="" draggable={false} className="w-full h-full object-cover" />
+                        {active && (
+                          <span className="absolute top-2 left-2 flex items-end gap-[3px] h-7 px-2.5 py-1.5 rounded-full bg-[#FF8A5B] border-2 border-white shadow-md">
+                            {isPlaying ? (
+                              <>
+                                <i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" />
+                              </>
+                            ) : (
+                              <>
+                                <i className="w-1 h-[40%] rounded-sm bg-white" /><i className="w-1 h-[70%] rounded-sm bg-white" />
+                                <i className="w-1 h-[50%] rounded-sm bg-white" /><i className="w-1 h-[30%] rounded-sm bg-white" />
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
