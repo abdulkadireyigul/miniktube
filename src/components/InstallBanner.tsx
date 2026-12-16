@@ -12,8 +12,8 @@ export default function InstallBanner({ canPrompt, isIos, onInstall, onDismiss }
   const [showIosHint, setShowIosHint] = useState(false)
 
   return (
-    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(4.5rem,calc(env(safe-area-inset-right)+3.75rem))] z-30 flex flex-col items-start pointer-events-none">
-      <div className="pointer-events-auto inline-flex items-center gap-2 h-12 max-w-full bg-white/95 backdrop-blur-md border-2 border-[#F0E2CE] shadow-[0_4px_12px_rgba(15,23,42,0.12)] rounded-full pl-2.5 pr-1.5">
+    <div className="relative inline-flex flex-col items-start max-w-full">
+      <div className="inline-flex items-center gap-2 h-12 max-w-full bg-white/95 backdrop-blur-md border-2 border-[#F0E2CE] shadow-[0_4px_12px_rgba(15,23,42,0.12)] rounded-full pl-2.5 pr-1.5">
         <button
           type="button"
           onClick={() => (canPrompt ? onInstall() : setShowIosHint((v) => !v))}
@@ -37,7 +37,7 @@ export default function InstallBanner({ canPrompt, isIos, onInstall, onDismiss }
       </div>
 
       {!canPrompt && isIos && showIosHint && (
-        <div className="pointer-events-auto mt-2 max-w-xs rounded-2xl bg-white/95 backdrop-blur-md border-2 border-[#F0E2CE] shadow-lg p-3 text-xs text-slate-700 leading-relaxed">
+        <div className="absolute top-full left-0 mt-2 z-40 w-64 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-[#F0E2CE] shadow-lg p-3 text-xs text-slate-700 leading-relaxed">
           <p className="font-bold text-slate-800 mb-1">Ana Ekrana Ekle (Safari)</p>
           <p>1. Alttaki <strong>Paylaş</strong> simgesine dokunun.</p>
           <p>2. <strong>Ana Ekrana Ekle</strong> seçeneğini seçin.</p>

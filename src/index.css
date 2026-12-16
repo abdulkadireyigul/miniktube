@@ -63,3 +63,8 @@ html, body, #root { touch-action: manipulation; }
     background: #FF8A5B; color: white; font-size: 1.5rem; font-weight: 700; padding: 1rem;
   }
 }
+
+.shelf-scroll::-webkit-scrollbar { width: 8px; }
+.shelf-scroll::-webkit-scrollbar-track { background: transparent; }
+.shelf-scroll::-webkit-scrollbar-thumb { background: #DECBB3; border-radius: 9999px; }
+.shelf-scroll::-webkit-scrollbar-thumb:hover { background: #CEB597; }

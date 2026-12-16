@@ -260,161 +260,192 @@ export default function App() {
       ref={appRootRef}
       className={
         isFullscreen
-          ? 'fullscreen-mode fixed inset-0 z-20 flex flex-col justify-between bg-slate-950 px-3 pt-[max(4rem,calc(env(safe-area-inset-top)+3rem))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-hidden'
-          : 'h-[100dvh] w-full max-w-2xl mx-auto flex flex-col bg-[#FFF9F0] overflow-hidden px-3.5 pt-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))]'
+          ? 'fullscreen-mode fixed inset-0 z-20 flex flex-col bg-slate-950 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] overflow-hidden'
+          : 'h-[100dvh] w-full bg-[#FFF9F0] flex flex-col overflow-hidden'
       }
     >
       <div className="portrait-hint">Lütfen cihazı dik tutun 📱</div>
 
-      {/* Parent lock badge: screen corner, outside the video frame */}
-      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-30">
-        <HoldLockButton onUnlocked={() => setGate('panel')} />
-      </div>
-
-      {/* Compact PWA install pill (only when not installed, dismissed, or obstructed) */}
-      {pwaInstall.showBanner && !showSleepWarning && !isFullscreen && !timer.isBreakActive && !panelOpen && gate === null && (
-        <InstallBanner
-          canPrompt={pwaInstall.canPrompt}
-          isIos={pwaInstall.isIos}
-          onInstall={pwaInstall.promptInstall}
-          onDismiss={pwaInstall.dismiss}
-        />
-      )}
-
-      {/* Last-60-seconds sleepy hourglass */}
-      {showSleepWarning && (
-        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-30 pointer-events-none select-none">
-          <div className="bg-indigo-900/90 border-2 border-amber-300/90 rounded-full px-3.5 py-2 shadow-[0_4px_0_rgba(30,27,75,0.45)] flex items-center gap-2.5 animate-soft-glow">
-            <Hourglass className="w-7 h-7 text-[#FDE047] animate-hourglass-wiggle" />
-            <Moon className="w-6 h-6 text-yellow-200" fill="currentColor" />
-            <div className="w-16 h-3 rounded-full bg-indigo-950/80 overflow-hidden p-0.5">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-[width] duration-1000 ease-linear"
-                style={{ width: `${(remaining / 60) * 100}%` }}
+      <div
+        className={
+          isFullscreen
+            ? 'w-full flex-1 min-h-0 flex flex-col justify-between'
+            : 'w-full max-w-2xl lg:max-w-6xl mx-auto flex-1 min-h-0 flex flex-col px-3.5 lg:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pb-6'
+        }
+      >
+        {/* Aligned header bar: sleep warning / install banner / brand on left, parent lock badge on right */}
+        <header className="h-14 shrink-0 flex items-center justify-between gap-3 mb-2 lg:mb-4 relative z-30">
+          <div className="flex items-center min-w-0">
+            {showSleepWarning ? (
+              <div className="pointer-events-none select-none bg-indigo-900/90 border-2 border-amber-300/90 rounded-full px-3.5 py-2 shadow-[0_4px_0_rgba(30,27,75,0.45)] flex items-center gap-2.5 animate-soft-glow">
+                <Hourglass className="w-7 h-7 text-[#FDE047] animate-hourglass-wiggle" />
+                <Moon className="w-6 h-6 text-yellow-200" fill="currentColor" />
+                <div className="w-16 h-3 rounded-full bg-indigo-950/80 overflow-hidden p-0.5">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-[width] duration-1000 ease-linear"
+                    style={{ width: `${(remaining / 60) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ) : pwaInstall.showBanner && !isFullscreen && !timer.isBreakActive && !panelOpen && gate === null ? (
+              <InstallBanner
+                canPrompt={pwaInstall.canPrompt}
+                isIos={pwaInstall.isIos}
+                onInstall={pwaInstall.promptInstall}
+                onDismiss={pwaInstall.dismiss}
               />
-            </div>
+            ) : !isFullscreen ? (
+              <div className="hidden lg:flex items-center gap-2.5 select-none pointer-events-none">
+                <img src="./icons/icon.svg" alt="" className="w-10 h-10 rounded-2xl shadow-sm" draggable={false} />
+              </div>
+            ) : null}
           </div>
-        </div>
-      )}
 
-      <div className={isFullscreen ? 'flex-1 flex flex-col justify-center min-h-0' : 'shrink-0'}>
-        <YouTubeShieldPlayer
-          ref={playerRef}
-          video={activeVideo}
-          isBreakActive={timer.isBreakActive}
-          isFullscreen={isFullscreen}
-          onPlaybackStateChange={handleStateChange}
-          onVideoEnded={handleEnded}
-          onVideoError={handleError}
-          onPlayerReady={() => timerRef.current.isBreakActive && playerRef.current?.pause()}
-        />
+          <div className="shrink-0">
+            <HoldLockButton onUnlocked={() => setGate('panel')} />
+          </div>
+        </header>
 
-        {/* Non-clickable progress bar */}
-        <div className="pointer-events-none select-none touch-none mt-4 px-1">
+        {/* Responsive stage: vertical on mobile, 2-column on desktop (lg:) */}
+        <div
+          className={
+            isFullscreen
+              ? 'flex-1 min-h-0 flex flex-col justify-between'
+              : 'flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)] lg:gap-6 lg:items-stretch'
+          }
+        >
+          {/* Left column: video player + progress bar + tactile controls */}
           <div
-            className={`h-4 rounded-full border-2 p-0.5 overflow-hidden shadow-inner ${
-              isFullscreen ? 'bg-slate-800 border-slate-700' : 'bg-[#EFE0CC] border-[#E2CEB5]'
-            }`}
+            className={
+              isFullscreen
+                ? 'flex-1 min-h-0 flex flex-col justify-between'
+                : 'shrink-0 flex flex-col lg:justify-center lg:min-h-0'
+            }
           >
-            <div
-              className="relative h-full rounded-full bg-gradient-to-r from-[#FF6B6B] via-[#FACC15] to-[#22C55E] transition-[width] duration-300 ease-linear"
-              style={{ width: `${progressRatio * 100}%` }}
-            >
-              <div className="absolute inset-x-1 top-0.5 h-[3px] rounded-full bg-white/60" />
-              {progressRatio > 0.02 && (
-                <div className="absolute -right-1 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-[0_0_8px_3px_rgba(255,255,255,0.8)]" />
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+            <div className={isFullscreen ? 'flex-1 flex flex-col justify-center min-h-0' : ''}>
+              <YouTubeShieldPlayer
+                ref={playerRef}
+                video={activeVideo}
+                isBreakActive={timer.isBreakActive}
+                isFullscreen={isFullscreen}
+                onPlaybackStateChange={handleStateChange}
+                onVideoEnded={handleEnded}
+                onVideoError={handleError}
+                onPlayerReady={() => timerRef.current.isBreakActive && playerRef.current?.pause()}
+              />
 
-      <div
-        className={`flex gap-3 mt-4 shrink-0 relative z-10 ${
-          isFullscreen ? 'pb-2' : 'pb-4 bg-[#FFF9F0] border-b-2 border-[#F0E2CE]'
-        }`}
-      >
-        <button
-          type="button"
-          disabled={!activeVideo}
-          onClick={() => {
-            tapSound('toggle')
-            playerRef.current?.togglePlay()
-          }}
-          aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-          className={`flex-[2] ${TOY_BASE} ${isPlaying ? TOY.amber : TOY.green}`}
-        >
-          {isPlaying ? <Pause className="w-14 h-14" fill="currentColor" /> : <Play className="w-14 h-14" fill="currentColor" />}
-        </button>
-        <button
-          type="button"
-          disabled={videos.length === 0}
-          onClick={() => {
-            tapSound('next')
-            advance(activeVideoId)
-          }}
-          aria-label="Sonraki Video"
-          className={`flex-1 ${TOY_BASE} ${TOY.sky}`}
-        >
-          <SkipForward className="w-11 h-11" fill="currentColor" />
-        </button>
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? 'Tam Ekrandan Çık' : 'Tam Ekran'}
-          className={`w-20 sm:w-24 ${TOY_BASE} ${TOY.purple}`}
-        >
-          {isFullscreen ? <Minimize2 className="w-9 h-9" /> : <Maximize2 className="w-9 h-9" />}
-        </button>
-      </div>
-
-      <div
-        className={`flex-1 min-h-0 overflow-y-auto overscroll-none overscroll-y-none touch-pan-y pt-4 pb-8 px-1.5 ${
-          isFullscreen ? 'hidden' : ''
-        }`}
-      >
-        {videos.length === 0 ? (
-          <div className="text-center text-slate-400 py-10">
-            <p className="text-6xl">🎈</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4">
-            {videos.map((v) => {
-              const active = v.id === activeVideoId
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => {
-                    tapSound('tap')
-                    selectVideo(v.id)
-                  }}
-                  className={`relative aspect-video rounded-3xl overflow-hidden tactile-spring touch-manipulation bg-[#F3E8D8] ${
-                    active
-                      ? 'border-4 border-[#FFE27A] ring-4 ring-[#FF8A5B] shadow-[0_7px_0_#EA580C] scale-[1.02] active:translate-y-1 active:shadow-[0_2px_0_#EA580C]'
-                      : 'border-4 border-white shadow-[0_7px_0_#DFCEB7] active:translate-y-1 active:shadow-[0_2px_0_#DFCEB7]'
+              {/* Non-clickable progress bar */}
+              <div className="pointer-events-none select-none touch-none mt-4 px-1">
+                <div
+                  className={`h-4 rounded-full border-2 p-0.5 overflow-hidden shadow-inner ${
+                    isFullscreen ? 'bg-slate-800 border-slate-700' : 'bg-[#EFE0CC] border-[#E2CEB5]'
                   }`}
                 >
-                  <img src={v.thumbnail} alt="" draggable={false} className="w-full h-full object-cover" />
-                  {active && (
-                    <span className="absolute top-2 left-2 flex items-end gap-[3px] h-7 px-2.5 py-1.5 rounded-full bg-[#FF8A5B] border-2 border-white shadow-md">
-                      {isPlaying ? (
-                        <>
-                          <i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" />
-                        </>
-                      ) : (
-                        <>
-                          <i className="w-1 h-[40%] rounded-sm bg-white" /><i className="w-1 h-[70%] rounded-sm bg-white" />
-                          <i className="w-1 h-[50%] rounded-sm bg-white" /><i className="w-1 h-[30%] rounded-sm bg-white" />
-                        </>
-                      )}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+                  <div
+                    className="relative h-full rounded-full bg-gradient-to-r from-[#FF6B6B] via-[#FACC15] to-[#22C55E] transition-[width] duration-300 ease-linear"
+                    style={{ width: `${progressRatio * 100}%` }}
+                  >
+                    <div className="absolute inset-x-1 top-0.5 h-[3px] rounded-full bg-white/60" />
+                    {progressRatio > 0.02 && (
+                      <div className="absolute -right-1 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-[0_0_8px_3px_rgba(255,255,255,0.8)]" />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`flex gap-3 mt-4 shrink-0 relative z-10 ${
+                isFullscreen
+                  ? 'pb-2'
+                  : 'pb-4 bg-[#FFF9F0] border-b-2 border-[#F0E2CE] lg:pb-2 lg:bg-transparent lg:border-b-0'
+              }`}
+            >
+              <button
+                type="button"
+                disabled={!activeVideo}
+                onClick={() => {
+                  tapSound('toggle')
+                  playerRef.current?.togglePlay()
+                }}
+                aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
+                className={`flex-[2] ${TOY_BASE} ${isPlaying ? TOY.amber : TOY.green}`}
+              >
+                {isPlaying ? <Pause className="w-14 h-14" fill="currentColor" /> : <Play className="w-14 h-14" fill="currentColor" />}
+              </button>
+              <button
+                type="button"
+                disabled={videos.length === 0}
+                onClick={() => {
+                  tapSound('next')
+                  advance(activeVideoId)
+                }}
+                aria-label="Sonraki Video"
+                className={`flex-1 ${TOY_BASE} ${TOY.sky}`}
+              >
+                <SkipForward className="w-11 h-11" fill="currentColor" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? 'Tam Ekrandan Çık' : 'Tam Ekran'}
+                className={`w-20 sm:w-24 ${TOY_BASE} ${TOY.purple}`}
+              >
+                {isFullscreen ? <Minimize2 className="w-9 h-9" /> : <Maximize2 className="w-9 h-9" />}
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* Right column (desktop) / Bottom (mobile): scrollable thumbnail shelf */}
+          <div
+            className={`shelf-scroll flex-1 min-h-0 overflow-y-auto overscroll-none overscroll-y-none touch-pan-y pt-4 pb-8 px-1.5 lg:p-4 lg:bg-[#F6E9D7]/75 lg:rounded-3xl lg:border-2 lg:border-[#EAD8C0] lg:shadow-inner ${
+              isFullscreen ? 'hidden' : ''
+            }`}
+          >
+            {videos.length === 0 ? (
+              <div className="text-center text-slate-400 py-10">
+                <p className="text-6xl">🎈</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                {videos.map((v) => {
+                  const active = v.id === activeVideoId
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        tapSound('tap')
+                        selectVideo(v.id)
+                      }}
+                      className={`relative aspect-video rounded-3xl overflow-hidden tactile-spring touch-manipulation bg-[#F3E8D8] ${
+                        active
+                          ? 'border-4 border-[#FFE27A] ring-4 ring-[#FF8A5B] shadow-[0_7px_0_#EA580C] scale-[1.02] active:translate-y-1 active:shadow-[0_2px_0_#EA580C]'
+                          : 'border-4 border-white shadow-[0_7px_0_#DFCEB7] active:translate-y-1 active:shadow-[0_2px_0_#DFCEB7]'
+                      }`}
+                    >
+                      <img src={v.thumbnail} alt="" draggable={false} className="w-full h-full object-cover" />
+                      {active && (
+                        <span className="absolute top-2 left-2 flex items-end gap-[3px] h-7 px-2.5 py-1.5 rounded-full bg-[#FF8A5B] border-2 border-white shadow-md">
+                          {isPlaying ? (
+                            <>
+                              <i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" /><i className="eq-bar" />
+                            </>
+                          ) : (
+                            <>
+                              <i className="w-1 h-[40%] rounded-sm bg-white" /><i className="w-1 h-[70%] rounded-sm bg-white" />
+                              <i className="w-1 h-[50%] rounded-sm bg-white" /><i className="w-1 h-[30%] rounded-sm bg-white" />
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {toast && (
