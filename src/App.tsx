@@ -11,6 +11,8 @@ import HoldLockButton from './components/HoldLockButton'
 import MathGateModal from './components/MathGateModal'
 import BreakTimeOverlay from './components/BreakTimeOverlay'
 import ParentPanelModal from './components/ParentPanelModal'
+import InstallBanner from './components/InstallBanner'
+import { usePwaInstall } from './hooks/usePwaInstall'
 
 type GatePurpose = 'panel' | 'unlock-break' | null
 
@@ -45,6 +47,7 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [progressRatio, setProgressRatio] = useState(0)
   const [videoErrors, setVideoErrors] = useState<VideoErrorMap>(loadVideoErrors)
+  const pwaInstall = usePwaInstall()
   const [toast, setToast] = useState<string | null>(
     init.imported ? `Liste başarıyla içe aktarıldı (${init.imported} video)` : null,
   )
@@ -267,6 +270,16 @@ export default function App() {
       <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-30">
         <HoldLockButton onUnlocked={() => setGate('panel')} />
       </div>
+
+      {/* Compact PWA install pill (only when not installed, dismissed, or obstructed) */}
+      {pwaInstall.showBanner && !showSleepWarning && !isFullscreen && !timer.isBreakActive && !panelOpen && gate === null && (
+        <InstallBanner
+          canPrompt={pwaInstall.canPrompt}
+          isIos={pwaInstall.isIos}
+          onInstall={pwaInstall.promptInstall}
+          onDismiss={pwaInstall.dismiss}
+        />
+      )}
 
       {/* Last-60-seconds sleepy hourglass */}
       {showSleepWarning && (

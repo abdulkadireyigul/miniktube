@@ -58,4 +58,5 @@ export const STORAGE_KEYS = {
   timer: 'miniktube_timer_v1',
   settings: 'miniktube_settings_v1',
   videoErrors: 'miniktube_video_errors_v1',
+  installDismissed: 'miniktube_install_dismissed_v1',
 } as const
